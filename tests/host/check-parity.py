@@ -146,8 +146,9 @@ body_chrome = block(content, "    private func appChrome<Root: View>(_ root: Roo
 check("BCDLiveFrontEnd(play: launchLibraryEntry" in fronts and "LibraryView(" not in fronts
       and "developerBody" not in fronts, "ContentView: one Group holds a session or BCD's interface, the app's only interface")
 after = body_chrome
+# iQuest: the fork's navigation title is iQuest (was BCD).
 check("if BCDDuoFeatures.active {\n            appChrome(rootContent)" in content
-      and 'NavigationStack {\n                appChrome(rootContent\n                    .navigationTitle("BCD")' in content
+      and 'NavigationStack {\n                appChrome(rootContent\n                    .navigationTitle("iQuest")' in content
       and content.count("appChrome(rootContent") == 2,
       "ContentView: both paths apply the alerts and observers to the root; the original path keeps the order root, navigation title, bar, alerts")
 for what, needle in [
