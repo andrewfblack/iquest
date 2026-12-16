@@ -17,7 +17,9 @@ from urllib.parse import quote
 
 
 APP_NAME = "Madeira"
-BUNDLE_ID = "com.thebcd69.bcd"
+# iQuest: the fork's package step sets OTA_BUNDLE_ID (org.iquest.eqlegends). The
+# default keeps BCD's own tooling and host tests unchanged.
+BUNDLE_ID = os.environ.get("OTA_BUNDLE_ID", "com.thebcd69.bcd")
 
 
 def set_signing_id(plist_path, identifier):

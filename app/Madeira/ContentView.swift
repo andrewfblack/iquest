@@ -9,6 +9,7 @@
 // under GPL-3.0-or-later with the Madeira Converter Exception and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 // Portions copyright 2026 Paulo Eduardo Correa (pauloec): the native iPhone Duo interface (Liquid Glass, system tabs, controller navigation, Windows desktop on Home), from thebcd69/bcd-games pull request #43; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 // Portions copyright 2026 Henrique Rocha (iqui27): the iPhone Duo tabletop pose, from thebcd69/bcd-games pull request #31; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+// iQuest modified this file to add a LAN game import entry point.
 import SwiftUI
 import UIKit
 import QuartzCore
@@ -1236,6 +1237,13 @@ struct ContentView: View {
     /// Play without JIT: the start that waits for Enable JIT (jitReadyForLaunch).
     @State private var launchAfterJIT: (() -> Void)?
     @State private var entitlements: EntitlementStatus?
+    @State private var iquestImportOpen = false
+    @State private var iquestPlayAfterImport: LibraryEntry?
+
+    private var canImportIQuest: Bool {
+        library.current == nil && library.startingJIT == nil
+            && wine_process_is_running() == 0 && wineserver_is_running() == 0
+    }
 
     /// Parses a stored value into a size, falling back to the default rather
     /// than trusting a string that survived an app update.
@@ -1277,7 +1285,7 @@ struct ContentView: View {
              * two-column selection behaviour. */
             NavigationStack {
                 appChrome(rootContent
-                    .navigationTitle("BCD")
+                    .navigationTitle("iQuest")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbarBackground(.regularMaterial, for: .navigationBar)
                     .toolbarBackground(!Self.systemScrollEdge ? .visible : .automatic, for: .navigationBar))
@@ -1296,11 +1304,30 @@ struct ContentView: View {
                 // Dock start (BCD, 2026-10-18; the only interface since wave 3, 2026-10-19).
                 BCDLiveFrontEnd(play: launchLibraryEntry, enableJIT: enableJIT,
                                 startDock: { startDock($0, compactPool: $1) }, waitForCloud: cloudWait)
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        Button { iquestImportOpen = true } label: {
+                            Label("EverQuest Legends · LAN Updates", systemImage: "arrow.down.circle")
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(!canImportIQuest)
+                        .padding(6)
+                    }
                     .environment(\.bcdEdgeBackAvailable, {
                         // The desktop can keep the front end mounted during a Wine session.
                         library.current == nil && library.startingJIT == nil && wine_process_is_running() == 0
                     })
             }
+        }
+        .sheet(isPresented: $iquestImportOpen, onDismiss: {
+            if let entry = iquestPlayAfterImport {
+                iquestPlayAfterImport = nil
+                launchLibraryEntry(entry)
+            }
+        }) {
+            IQuestLANView(canImport: { canImportIQuest }, play: { entry in
+                iquestPlayAfterImport = entry
+                iquestImportOpen = false
+            })
         }
         .modifier(BCDFoldableWatch())   // madeira-bcd foldable (experimental, BCDFoldableUI.swift): on the foldable iPhone, a window under 700 pt reads as compact, independently of the experimental game-support switch
     }
@@ -1654,6 +1681,13 @@ struct ContentView: View {
 
     /// The rest of Play, with JIT on: checks the entry's launch profile and starts it.
     private func startLibraryEntry(_ entry: LibraryEntry) {
+        if iquestImportOpen { return }
+        if entry.relativePath.lowercased() == (IQuestLANView.gamePath + "/eqgame.exe").lowercased(),
+           FileManager.default.fileExists(atPath: LibraryEntry.hostDrive.appendingPathComponent(IQuestLANView.gamePath)
+            .appendingPathComponent(LANGameSync.incompleteMarker).path) {
+            library.error = "An iQuest installation was interrupted. Run Download update again before playing."
+            return
+        }
         // madeira-bcd (2026-10-22): an Epic game BCD installed starts signed in: its one-time code is fetched first and this start runs
         // again with it (BCDEpicStart.swift). Any other entry, and Epic off (env.BCD_EPIC = 0), go straight on.
         guard !BCDEpic.enabled || BCDEpic.shared.preLaunch(entry, retry: { startLibraryEntry(entry) }) else { return }

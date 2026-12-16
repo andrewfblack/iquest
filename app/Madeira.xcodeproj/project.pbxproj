@@ -53,6 +53,8 @@
 		A1000B13 /* BCDArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B13 /* BCDArt.swift */; };
 		A1000B14 /* BCDFrontEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B14 /* BCDFrontEnd.swift */; };
 		A1000B15 /* BCDHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B15 /* BCDHomeView.swift */; };
+		495155455354000000000001 /* LANGameSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 495155455354000000000003 /* LANGameSync.swift */; };
+		495155455354000000000002 /* IQuestLANView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 495155455354000000000004 /* IQuestLANView.swift */; };
 		A1000B16 /* BCDLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B16 /* BCDLibraryView.swift */; };
 		A1000B17 /* BCDDownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B17 /* BCDDownloadsView.swift */; };
 		A1000B18 /* BCDLiveStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B18 /* BCDLiveStore.swift */; };
@@ -584,6 +586,8 @@
 		A2000B13 /* BCDArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDArt.swift; sourceTree = "<group>"; };
 		A2000B14 /* BCDFrontEnd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDFrontEnd.swift; sourceTree = "<group>"; };
 		A2000B15 /* BCDHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDHomeView.swift; sourceTree = "<group>"; };
+		495155455354000000000003 /* LANGameSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LANGameSync.swift; sourceTree = "<group>"; };
+		495155455354000000000004 /* IQuestLANView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IQuestLANView.swift; sourceTree = "<group>"; };
 		A2000B16 /* BCDLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDLibraryView.swift; sourceTree = "<group>"; };
 		A2000B17 /* BCDDownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDDownloadsView.swift; sourceTree = "<group>"; };
 		A2000B18 /* BCDLiveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDLiveStore.swift; sourceTree = "<group>"; };
@@ -1176,6 +1180,8 @@
 				A2000B13 /* BCDArt.swift */,
 				A2000B14 /* BCDFrontEnd.swift */,
 				A2000B15 /* BCDHomeView.swift */,
+				495155455354000000000003 /* LANGameSync.swift */,
+				495155455354000000000004 /* IQuestLANView.swift */,
 				A2000B16 /* BCDLibraryView.swift */,
 				A2000B17 /* BCDDownloadsView.swift */,
 				A2000B18 /* BCDLiveStore.swift */,
@@ -1903,6 +1909,8 @@
 				A1000B13 /* BCDArt.swift in Sources */,
 				A1000B14 /* BCDFrontEnd.swift in Sources */,
 				A1000B15 /* BCDHomeView.swift in Sources */,
+				495155455354000000000001 /* LANGameSync.swift in Sources */,
+				495155455354000000000002 /* IQuestLANView.swift in Sources */,
 				A1000B16 /* BCDLibraryView.swift in Sources */,
 				A1000B17 /* BCDDownloadsView.swift in Sources */,
 				A1000B18 /* BCDLiveStore.swift in Sources */,
@@ -2323,7 +2331,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.thebcd69.bcd.MemoryHost;
+				PRODUCT_BUNDLE_IDENTIFIER = $(MADEIRA_BUNDLE_IDENTIFIER).MemoryHost;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -2356,7 +2364,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MADEIRA_BUNDLE_IDENTIFIER = com.thebcd69.bcd;
+				MADEIRA_BUNDLE_IDENTIFIER = org.iquest.eqlegends;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -2386,7 +2394,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MADEIRA_BUNDLE_IDENTIFIER = com.thebcd69.bcd;
+				MADEIRA_BUNDLE_IDENTIFIER = org.iquest.eqlegends;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -2516,7 +2524,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.thebcd69.bcd.MemoryHost;
+				PRODUCT_BUNDLE_IDENTIFIER = $(MADEIRA_BUNDLE_IDENTIFIER).MemoryHost;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

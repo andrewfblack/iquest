@@ -1,3 +1,7 @@
+> **iQuest fork** — this repository is **[iQuest](host/README.md)**: an unofficial, fan-made fork of BCD that runs **EverQuest Legends** on iPhone/iPad, with LAN game sync from a PC. Not affiliated with or endorsed by Daybreak Game Company, Game Jawn, or the BCD project; the game is not included. Everything below this line is BCD's own README.
+
+---
+
 <p align="center">
   <img src="assets/readme/icon.png" width="128" alt="BCD">
 </p>
