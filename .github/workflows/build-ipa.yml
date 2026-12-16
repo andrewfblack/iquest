@@ -22,9 +22,11 @@ jobs:
   build:
     # iQuest: upstream skipped forks here. This fork builds its own IPA; the
     # owner-only steps below stay gated to the owner's repository.
-    # iQuest: xcode-27, not macos-15/macos-26 — those images stop at Xcode 26.x and
-    # the app needs the iOS 27 SDK (BCDTVOutput.swift's @available(iOS 27.0, *) APIs).
-    runs-on: xcode-27
+    # iQuest: macos-26 (not xcode-27): the xcode-27 pool repeatedly refused to acquire a
+    # runner ("not acquired ... after multiple attempts") while a probe got one instantly.
+    # With BCDTVOutput's iOS 27 internals behind BCD_SDK_IOS27_1, Xcode 26.6 builds the
+    # app (the TV-mode accessory compiles out). Switch back to xcode-27 to include it.
+    runs-on: macos-26
     # contents: write only so the token can see DRAFT releases, which is where
     # the Metal Shader Converter installer is kept (drafts are not public).
     # Nothing in this job creates, edits or pushes anything.

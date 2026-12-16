@@ -35,7 +35,9 @@ The first import downloads the full client; later runs verify what is installed 
 
 ## Build the IPA on GitHub Actions
 
-The workflow [`.github/workflows/build-ipa.yml`](../.github/workflows/build-ipa.yml) (adapted from BCD's own release workflow) builds on the `xcode-27` runner image (Xcode 27 / iOS 27 SDK — the app needs it; `macos-15` and `macos-26` images stop at Xcode 26.x), compiling Wine, FEX, DXMT and the rest from source, and packages `Madeira-0.1.<N>-unsigned.ipa`. It is a **multi-hour** job (up to 6 hours allowed); the first cold build has no caches and each run saves what it finished, so a timeout is recovered by running it again.
+The workflow [`.github/workflows/build-ipa.yml`](../.github/workflows/build-ipa.yml) (adapted from BCD's own release workflow) builds on the `macos-26` runner image (Xcode 26.6 / iOS 26 SDK), compiling Wine, FEX, DXMT and the rest from source, and packages `Madeira-0.1.<N>-unsigned.ipa`. It is a **multi-hour** job (up to 6 hours allowed); the first cold build has no caches and each run saves what it finished, so a timeout is recovered by running it again.
+
+The iOS 27-only TV-mode accessory (`BCDTVOutput.swift`) compiles only with an iOS 27 SDK, behind BCD's own `BCD_SDK_IOS27_1` flag — on Xcode 26 it compiles out (irrelevant for EverQuest). The `xcode-27` runner image would include it, but its pool repeatedly failed to acquire a runner while the probe got one instantly; set `runs-on: xcode-27` to try it.
 
 1. Bump [`docs/local-build/BUILD-NUMBER`](../docs/local-build/BUILD-NUMBER) by one, commit (`Build N (GitHub)`), push.
 2. Actions → **Build iQuest IPA (unsigned)** → **Run workflow**.
