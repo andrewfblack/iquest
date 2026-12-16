@@ -210,6 +210,9 @@ jobs:
       # phone's scrub is tools/autotune-fixture.py's, the gzip is valid, the compressed copy
       # is deleted, automatic sending is opt-in and Wi-Fi only.
       - name: Check Send logs to BCD
+        # iQuest: needs the private bcd-logs tree (export-public.py's PRIVATE list keeps
+        # it out of the public export); the owner's private fork still runs this.
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-log-upload.py --require-swift
 
       - name: Check live log access
@@ -218,6 +221,9 @@ jobs:
       # The performance trace (round 604; BCDPerfTrace*.swift): one line a second, an hour at most, the newest 20 kept, sent after a log's
       # last line when the player turned it on (or a guided debug run did), nothing at all while it is off, and tools/log-facts.py reading it.
       - name: Check the performance trace
+        # iQuest: imports the private tools/log-facts.py (export-public.py's PRIVATE list);
+        # skipped without that tree.
+        if: hashFiles('tools/log-facts.py') != ''
         run: python3 tests/host/check-bcd-perftrace.py --require-swift
 
       - name: Check BCD compatibility results, FPS samples and Steam achievements
@@ -230,6 +236,8 @@ jobs:
       # player taps Send, the trace and the detailed log asked for by the session only), game feedback through the existing Feedback intake, and the
       # launch check (a note on the game's page, from the import tables of its program files), with tools/pull-logs.py reading the feedback.
       - name: Check help with a game
+        # iQuest: reads the private bcd-logs worker; skipped without that tree.
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-bcd-help.py --require-swift
 
       # Shareable control layouts (round 604; BCDControlShare*.swift): a custom layout as a small JSON file, a file added as a new layout after the
@@ -248,6 +256,9 @@ jobs:
       # session that closed unexpectedly (BCDSessionRecorderLive.swift), and the readers of the line: tools/log-facts.py and
       # the scanner behind the replay.
       - name: Check the session summary and the question after an unexpected close
+        # iQuest: imports the private tools/log-facts.py (export-public.py's PRIVATE list);
+        # skipped without that tree.
+        if: hashFiles('tools/log-facts.py') != ''
         run: python3 tests/host/check-bcd-session-record.py --require-swift
 
       # Screenshots from the in-game menu and Send Log (BCDScreenshotLive.swift, LogUpload.swift, the intake's POST /v1/shots,
@@ -255,6 +266,8 @@ jobs:
       # chosen, as a small copy of 100 KB or less made apart from the kept one (BCDScreenshotShrink.swift, run on generated pictures),
       # the intake's 160 KB limit, and the pull tool saving it beside its log.
       - name: Check screenshots with Send Log
+        # iQuest: reads the private bcd-logs worker; skipped without that tree.
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-bcd-screenshot.py --require-swift
 
       # madeira-bcd FORK-ONLY: Settings › Feedback (FeedbackUpload*.swift, BCDSettingsFeedback.swift,
@@ -262,6 +275,8 @@ jobs:
       # and fields, nothing personal in the body, the person's words untouched, the limits, the
       # section's place after Logs, and the pull tool never printing the key.
       - name: Check Settings › Feedback
+        # iQuest: reads the private bcd-logs worker; skipped without that tree.
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-feedback.py --require-swift
 
       # Settings › Recommended settings (round 707, owner 2026-11-22): the model, stores, search, which build has a line, over
@@ -275,6 +290,8 @@ jobs:
 
       # Settings › Feedback › Attach my last game's log (round 707, A2 F15).
       - name: Check the feedback log attachment
+        # iQuest: reads the private bcd-logs worker; skipped without that tree.
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-feedback-attach.py --require-swift
 
       # End the game now (round 707, G1 S15): 45 s after a Close that did nothing.
@@ -375,6 +392,8 @@ jobs:
       # starts, installers, and the zip unpacker on archives made here (ZIP64, a damaged CRC, names that leave the folder, symbolic links). Synthetic replies
       # only: itch.io is never contacted. The .7z reader (itch_7z.c) is compiled under the sanitizers against every fixture and a fuzz of damaged archives.
       - name: Check itch.io
+        # iQuest: reads docs/ITCH.md (kept out of the public export); skipped without it.
+        if: hashFiles('docs/ITCH.md') != ''
         run: python3 tests/host/check-itch.py --require-swift
       - name: Check itch.io's .7z reader
         run: python3 tests/host/check-itch-7z.py
@@ -386,6 +405,8 @@ jobs:
       - name: Check the EA store's formats
         run: python3 tests/host/check-ea-formats.py
       - name: Check the EA store
+        # iQuest: reads docs/EA.md (kept out of the public export); skipped without it.
+        if: hashFiles('docs/EA.md') != ''
         run: python3 tests/host/check-ea.py --require-swift
 
       # madeira-bcd FORK-ONLY: the public alpha IPA is unsigned and carries nothing about the
@@ -530,7 +551,8 @@ jobs:
           python3 tests/host/check-windowed-hint.py
           python3 tests/host/check-open-url.py
           python3 tests/host/check-win-text.py
-          python3 tests/host/check-cluster-logs.py
+          # iQuest: reads tools/cluster-logs.py (kept out of the public export).
+          if [ -f tools/cluster-logs.py ]; then python3 tests/host/check-cluster-logs.py; fi
           python3 tests/host/check-fex-fault-diag.py
           python3 tests/host/check-early-fault.py
           python3 tests/host/check-log-upload-guard.py
@@ -1049,6 +1071,8 @@ jobs:
 
       # Steam connection recovery (up to three distinct CM servers, certificate failures stop at once) and the library fetched again on returning to the app; production methods over scripted transports.
       - name: Check steam CM transport
+        # iQuest: reads docs/STEAM_LIBRARY.md (kept out of the public export); skipped without it.
+        if: hashFiles('docs/STEAM_LIBRARY.md') != ''
         run: python3 tests/host/check-steam-cm-transport.py
 
       # Malformed Steam protobuf data (a field number past 32 bits, a 4-7 byte or oversized depot manifest, uint32 fields above 2^32) throws
@@ -1136,6 +1160,8 @@ jobs:
       # Messiah's "Launch Messiah.bat" (logs since build 614): the 64-bit cmd.exe found no reg.exe. Sessions link the i386 command-line
       # tools into the 64-bit system32 where the name is absent (env.MADEIRA_SYSTEM32_X86_TOOLS = 0 turns it off).
       - name: Check Windows' command-line tools in the 64-bit system32 (Messiah)
+        # iQuest: reads docs/BINARIES-WOW64.md (kept out of the public export); skipped without it.
+        if: hashFiles('docs/BINARIES-WOW64.md') != ''
         run: python3 tests/host/check-system32-x86-tools.py
 
       # Gal*Gun 2 and Hello Neighbor (logs CWFP3N, B2B7BR, TAW359): OpenSSL 1.0.2's SHA-extension SHA-1 routine returns with a wrong stack
@@ -1305,6 +1331,8 @@ jobs:
       # mappings, identity files, paths, libraryfolders.vdf, install targets, uninstall) and the move of BCD's earlier External SSD
       # folder against real temporary folders under AddressSanitizer. Needs macOS and swift.
       - name: Check external drives (registrations, safety, the earlier SSD folder)
+        # iQuest: reads docs/EXTERNAL-STORAGE.md (kept out of the public export); skipped without it.
+        if: hashFiles('docs/EXTERNAL-STORAGE.md') != ''
         run: python3 tests/host/check-external-storage.py --require-swift
 
       # The library's path mapping (LibraryModel.relativeToDrive, Madeira #536): a drive's own folder and what is on it map to
@@ -1684,11 +1712,15 @@ jobs:
       # interpolation to KosmicKrisp's Metal WSI with MADEIRA_VT_INTERP only. The check takes the module out of the patch, compiles its rules and the
       # module for iOS 26, and runs it on this Mac against a real Metal device and VideoToolbox (a moving bar; every picture checked at its phase).
       - name: Check Apple frame interpolation in KosmicKrisp
+        # iQuest: reads build/mesa-ios/playport-patches/README.md (kept out of the public export).
+        if: hashFiles('build/mesa-ios/playport-patches/README.md') != ''
         run: python3 tests/host/check-kk-vt-interp.py
       # madeira-bcd (build 706; X-Plane 12): Lossless Scaling's frame generation in KosmicKrisp's present, on 0036's stand-ins and worker
       # (wsi_common_metal_lsfg.m, GPL-3.0-or-later, the pass chain of BCD's DXMT port). With the app's MADEIRA_LSFG_HOST_CTL only. The check
       # compares the chain with DXMT's and runs the driver's code on this Mac with shaders of its own (Lossless Scaling's are not in BCD).
       - name: Check Lossless Scaling in KosmicKrisp
+        # iQuest: reads docs/VULKAN.md (kept out of the public export); skipped without it.
+        if: hashFiles('docs/VULKAN.md') != ''
         run: python3 tests/host/check-kk-lsfg.py
       - name: Restore KosmicKrisp (Mesa's Vulkan on Metal 4)
         id: kkcache
@@ -2383,7 +2415,8 @@ jobs:
       # window against a stand-in Vulkan library with MoltenVK's memory model. Nothing of it runs for a 64-bit caller or without the key.
       - name: Check and patch Vulkan for 32-bit programs
         run: |
-          python3 tests/host/check-vulkan-wow64.py --require-wine
+          # iQuest: reads docs/VULKAN.md (kept out of the public export); the patch below always runs.
+          if [ -f docs/VULKAN.md ]; then python3 tests/host/check-vulkan-wow64.py --require-wine; fi
           python3 tools/patch-wine-vulkan-wow64.py
           grep -q wine_vk_client_ptr wine/dlls/winevulkan/vulkan_thunks.c
           grep -q host_alloc wine/dlls/win32u/vulkan.c
@@ -2914,6 +2947,8 @@ jobs:
       - name: Check the Direct3D 8 and DirectDraw routes (d3d8to9, cnc-ddraw)
         env:
           MINGW: ${{ github.workspace }}/toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin
+        # iQuest: reads third-party/d3d8to9/LICENSE.md (kept out of the public export).
+        if: hashFiles('third-party/d3d8to9/LICENSE.md') != ''
         run: python3 tests/host/check-d3d8-to-d3d9.py
 
       # The Xcode project links 7 archives out of FEX/build-ios/ -- FEXCore,
@@ -5170,17 +5205,23 @@ jobs:
       # Build 673 (X-Plane 12): KosmicKrisp reports blending for SNORM color formats with env.MADEIRA_KK_SNORM_BLEND = 1 (playport
       # patch 0033): the patch's one condition, the key compiled on the host, the list policy, the catalog, the row and the rule.
       - name: Check KosmicKrisp's SNORM blending
+        # iQuest: reads build/mesa-ios/playport-patches/README.md (kept out of the public export).
+        if: hashFiles('build/mesa-ios/playport-patches/README.md') != ''
         run: python3 tests/host/check-kk-snorm-blend.py
 
       # Build 674 (X-Plane 12): KosmicKrisp logs the MSL source Metal refused, the first three, at most 800 lines each, between
       # [kk-msl-fail] begin/end lines (playport patch 0034; X-Plane's compute shader writes a multisampled storage image).
       - name: Check KosmicKrisp's refused MSL log
+        # iQuest: reads build/mesa-ios/playport-patches/README.md (kept out of the public export).
+        if: hashFiles('build/mesa-ios/playport-patches/README.md') != ''
         run: python3 tests/host/check-kk-msl-fail.py
 
       # Build 675 (X-Plane 12): KosmicKrisp binds multisampled storage images read-only and leaves stores to them out with
       # env.MADEIRA_KK_MS_STORE_DROP = 1 (playport patch 0035; Metal cannot write a multisampled texture): the patch's branches, the
       # key compiled on the host, Metal's own answer, the list policy, the catalog, the row and the rule.
       - name: Check KosmicKrisp's multisampled storage stores
+        # iQuest: reads build/mesa-ios/playport-patches/README.md (kept out of the public export).
+        if: hashFiles('build/mesa-ios/playport-patches/README.md') != ''
         run: python3 tests/host/check-kk-ms-store-drop.py
 
       # Build 676: a KosmicKrisp source tree whose patches are not the series any more is unpacked again (markers hold each
@@ -5192,6 +5233,8 @@ jobs:
       # CI steps, the session setup, Zink's library, the list's policy, the catalog, the packaging check and the credits (and, on this Mac only, the
       # patches against the pinned sources). Without the word nothing changes.
       - name: Check the patched MoltenVK
+        # iQuest: reads README-BCD.md (kept out of the public export); skipped without it.
+        if: hashFiles('README-BCD.md') != ''
         run: python3 tests/host/check-moltenvk-patched.py
 
       # madeira-bcd (round 626, Splatterhouse YWX9P5): a fixed section view beyond the address limit is refused (Wine answered a
@@ -5736,6 +5779,8 @@ jobs:
       # cabextract is built for exactly this: it scans a file for embedded
       # cabinet headers rather than trusting its container format.
       - name: Check the VC++ runtime list and the MFC switch
+        # iQuest: reads tools/fetch-vcruntime.md (kept out of the public export); skipped without it.
+        if: hashFiles('tools/fetch-vcruntime.md') != ''
         run: python3 tests/host/check-vcruntime-mfc.py
 
       # madeira-bcd (round 591): MFC for a game BCD Dock starts (env.MADEIRA_MFC_DOCK = 1), linked into sysx64.
@@ -5982,6 +6027,8 @@ jobs:
       # Documents/vcruntime (the list builder compiled on the host); tools/fetch-vcruntime.sh gives, from the build's own download, the
       # same fourteen DLLs byte for byte; tests/host/check-vcruntime.py on synthetic folders.
       - name: Check the VC++ runtime sources and tools/fetch-vcruntime.sh
+        # iQuest: reads tools/fetch-vcruntime.md (kept out of the public export); skipped without it.
+        if: hashFiles('tools/fetch-vcruntime.md') != ''
         run: python3 tests/host/check-vcruntime-sources.py
 
       # madeira-bcd (upstream port 2026-10-25): a Steam request whose connection closes while it is being sent is resumed once (the

@@ -97,7 +97,7 @@
 		<string>_http._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>iQuest uses your local network to download EverQuest Legends from your computer and for BCD’s JIT pairing and optional local network features.</string>
+	<string>BCD uses the local network to pair with this device for JIT, without a computer, and, if you turn it on in Settings, to download Steam games from a PC on this network or to send the live log to your own devices on this Wi-Fi. iQuest also uses it to download EverQuest Legends updates from iQuest Share on your computer.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
