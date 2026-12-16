@@ -22,7 +22,9 @@ jobs:
   build:
     # iQuest: upstream skipped forks here. This fork builds its own IPA; the
     # owner-only steps below stay gated to the owner's repository.
-    runs-on: macos-15
+    # iQuest: xcode-27, not macos-15/macos-26 — those images stop at Xcode 26.x and
+    # the app needs the iOS 27 SDK (BCDTVOutput.swift's @available(iOS 27.0, *) APIs).
+    runs-on: xcode-27
     # contents: write only so the token can see DRAFT releases, which is where
     # the Metal Shader Converter installer is kept (drafts are not public).
     # Nothing in this job creates, edits or pushes anything.
@@ -36,14 +38,22 @@ jobs:
           submodules: recursive
 
       # ContentView.swift uses glassEffect(.regular, in:), which needs the
-      # iOS 26 SDK. The runner defaults to Xcode 16.4 (iOS 18.5), so pick the
-      # newest Xcode installed rather than whatever xcode-select points at.
+      # iOS 26 SDK, and BCDTVOutput.swift needs the iOS 27 SDK. iQuest: on the
+      # xcode-27 image prefer a GA Xcode 27 (the newest there can be a Release
+      # Candidate behind a plain version alias, e.g. 27.3 -> RC); "newest
+      # installed" stays as the fallback.
       - name: Select newest Xcode
         shell: bash
         run: |
           echo "-- installed Xcodes --"
           ls -d /Applications/Xcode*.app 2>/dev/null || echo "(none beyond the default)"
-          NEWEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          NEWEST=""
+          for want in Xcode_27.2 Xcode_27.1 Xcode_27.0 Xcode_27; do
+            if [ -d "/Applications/$want.app" ]; then NEWEST="/Applications/$want.app"; break; fi
+          done
+          if [ -z "$NEWEST" ]; then
+            NEWEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          fi
           if [ -n "$NEWEST" ]; then
             sudo xcode-select -s "$NEWEST/Contents/Developer"
             echo "::notice::selected $NEWEST"
