@@ -69,6 +69,8 @@ struct IQuestLANView: View {
             }
         }
         .interactiveDismissDisabled(transfer != nil)
+        .onAppear { IQuest.importing = true }
+        .onDisappear { IQuest.importing = false }
     }
 
     private func start() {

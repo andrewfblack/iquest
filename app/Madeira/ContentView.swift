@@ -1681,13 +1681,7 @@ struct ContentView: View {
 
     /// The rest of Play, with JIT on: checks the entry's launch profile and starts it.
     private func startLibraryEntry(_ entry: LibraryEntry) {
-        if iquestImportOpen { return }
-        if entry.relativePath.lowercased() == (IQuestLANView.gamePath + "/eqgame.exe").lowercased(),
-           FileManager.default.fileExists(atPath: LibraryEntry.hostDrive.appendingPathComponent(IQuestLANView.gamePath)
-            .appendingPathComponent(LANGameSync.incompleteMarker).path) {
-            library.error = "An iQuest installation was interrupted. Run Download update again before playing."
-            return
-        }
+        guard IQuest.canStart(entry) else { return }
         // madeira-bcd (2026-10-22): an Epic game BCD installed starts signed in: its one-time code is fetched first and this start runs
         // again with it (BCDEpicStart.swift). Any other entry, and Epic off (env.BCD_EPIC = 0), go straight on.
         guard !BCDEpic.enabled || BCDEpic.shared.preLaunch(entry, retry: { startLibraryEntry(entry) }) else { return }

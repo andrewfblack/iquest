@@ -254,3 +254,23 @@ actor LANGameSync {
         digest.map { String(format: "%02x", $0) }.joined()
     }
 }
+
+/// iQuest: Play's precondition (ContentView.startLibraryEntry), kept as one short guard so the
+/// launch flow's shape checks stay satisfied (Epic's preLaunch must sit close to the function
+/// start). Refuses a start while the LAN update sheet is open, and after an interrupted install.
+enum IQuest {
+    static var importing = false
+
+    @MainActor static func canStart(_ entry: LibraryEntry) -> Bool {
+        guard !importing else { return false }
+        let game = IQuestLANView.gamePath.lowercased() + "/eqgame.exe"
+        guard entry.relativePath.lowercased() == game else { return true }
+        let marker = LibraryEntry.hostDrive.appendingPathComponent(IQuestLANView.gamePath)
+            .appendingPathComponent(LANGameSync.incompleteMarker)
+        guard !FileManager.default.fileExists(atPath: marker.path) else {
+            LibraryModel.shared.error = "An iQuest installation was interrupted. Run Download update again before playing."
+            return false
+        }
+        return true
+    }
+}
