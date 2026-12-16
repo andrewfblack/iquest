@@ -23,5 +23,12 @@ def rev(dxmt):
         return 'HEAD'
     have = subprocess.run(['git', '-C', str(dxmt), 'cat-file', '-e', OVERLAY_BASE + '^{commit}'], capture_output=True)
     if have.returncode:
-        subprocess.run(['git', '-C', str(dxmt), 'fetch', '-q', '--depth=1', 'origin', OVERLAY_BASE], check=True)
+        # iQuest: the fork's origin (thebcd69/bcd-dxmt) does not carry OVERLAY_BASE
+        # ("not our ref"); upstream 3Shain/dxmt does. Try origin first, then upstream,
+        # so a shallow checkout without a local cache can still name the base.
+        for remote in ('origin', 'https://github.com/3Shain/dxmt.git'):
+            if subprocess.run(['git', '-C', str(dxmt), 'fetch', '-q', '--depth=1', remote, OVERLAY_BASE]).returncode == 0:
+                break
+        else:
+            raise RuntimeError(f'dxmt: cannot fetch the overlay base {OVERLAY_BASE}')
     return OVERLAY_BASE
