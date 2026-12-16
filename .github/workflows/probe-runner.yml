@@ -1,0 +1,25 @@
+# iQuest: a one-minute probe for runner-image availability. Dispatch it before a
+# long build when a label (e.g. xcode-27) has not been used from this repository
+# before: a job that "was not acquired by Runner of type hosted" is a label or
+# capacity problem, not a build problem.
+name: Probe runner image
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "runs-on label to probe"
+        required: false
+        default: "xcode-27"
+jobs:
+  probe:
+    runs-on: ${{ inputs.label }}
+    timeout-minutes: 10
+    steps:
+      - name: What is this runner
+        run: |
+          sw_vers
+          uname -m
+          echo "-- installed Xcodes --"
+          ls -d /Applications/Xcode*.app 2>/dev/null || echo "(no Xcode apps)"
+          xcodebuild -version 2>/dev/null || echo "(no xcodebuild selected)"
+          xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || echo "(no iphoneos SDK)"
