@@ -207,7 +207,12 @@ static struct { volatile LONG64 t_thr; } g_xp;
 static struct mad_queue q = { (void *)1, { PTHREAD_MUTEX_INITIALIZER }, { PTHREAD_COND_INITIALIZER },
                               { PTHREAD_COND_INITIALIZER }, { PTHREAD_COND_INITIALIZER } };
 static volatile int worker_done;
+/* iQuest: on a slow host a thread can start after a fixed window has passed, which
+ * makes the sampled-slice counts below luck. A worker with want_samples > 0 finishes
+ * only after the drain/throttle has taken the samples its assertions need. */
+static volatile LONG want_samples;
 static void *finish_job(void *arg) {
+    while (timeouts < want_samples) usleep(2000);
     usleep((useconds_t)(uintptr_t)arg * 1000);
     pthread_mutex_lock(&q.sub_lock.m);
     worker_done = 1; q.sub_busy = 0;
@@ -216,6 +221,7 @@ static void *finish_job(void *arg) {
     return NULL;
 }
 static void *finish_present(void *arg) {
+    while (timeouts < want_samples) usleep(2000);
     usleep((useconds_t)(uintptr_t)arg * 1000);
     pthread_mutex_lock(&q.sub_lock.m);
     worker_done = 1; q.sub_presents--;
@@ -235,8 +241,9 @@ int main(void) {
     /* an idle queue: no wait, no line, LastError untouched */
     last_error = 0x1234; mad_queue_drain(&q);
     assert(last_error == 0x1234 && loglen == 0 && timeouts == 0);
-    /* a Present the worker is stuck in for ~3.5 slices: the drain ends when it does */
+    /* a Present the worker is stuck in until the drain has sampled it: the drain ends when it does */
     q.sub_busy = 1; q.diag_job = MAD_SUB_PRESENT; mad_swd_step(&q, 'D'); worker_done = 0;
+    want_samples = 2;
     pthread_create(&t, NULL, finish_job, (void *)(uintptr_t)175);
     last_error = 0x1234; mad_queue_drain(&q);
     assert(worker_done && !q.sub_busy && last_error == 0x1234);
@@ -247,6 +254,7 @@ int main(void) {
     /* a job that finishes inside the first slice: no line */
     loglen = 0; logbuf[0] = 0; timeouts = 0;
     q.sub_busy = 1; q.diag_job = MAD_SUB_ECL; worker_done = 0;
+    want_samples = 0;
     pthread_create(&t, NULL, finish_job, (void *)(uintptr_t)10);
     mad_queue_drain(&q);
     pthread_join(t, NULL);
@@ -255,6 +263,7 @@ int main(void) {
      * config once, whose line may change LastError, as before) */
     g_present_ahead = 1;
     q.sub_presents = 2; q.diag_job = MAD_SUB_WAIT; worker_done = 0;
+    want_samples = 1;
     pthread_create(&t, NULL, finish_present, (void *)(uintptr_t)120);
     last_error = 0x77; mad_present_throttle(&q);
     pthread_join(t, NULL);
