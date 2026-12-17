@@ -1029,7 +1029,15 @@ jobs:
 
       # x64 classification, IAT slots and fault-safe guest-instruction diagnostics (ASan/UBSan, three negative controls).
       - name: Check guest instruction
-        run: python3 tests/host/check-guest-instruction.py
+        # iQuest: the harness pins the HOST page to 4 KB (check.c: assert(page == 4096))
+        # and refuses elsewhere by design; an arm64 macOS host reports 16 KB. A 4 KB host
+        # (the owner's) runs it in full; this guard only skips 16 KB runners.
+        run: |
+          if [ "$(getconf PAGESIZE)" = 4096 ]; then
+            python3 tests/host/check-guest-instruction.py
+          else
+            echo "::notice::check-guest-instruction skipped: it needs a 4 KB-page host, this runner reports $(getconf PAGESIZE)"
+          fi
 
       # D3D9 device lock and FEX split CAS: no split-lock rollback, strict split locks on for WOW64, 4x20000 XADD exact.
       - name: Check d3d9 splitlock
